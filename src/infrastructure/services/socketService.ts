@@ -1,14 +1,12 @@
 import { Socket, Server as SocketIOServer } from "socket.io";
 import { container, injectable } from "tsyringe";
-import { AppError } from "../../utils/appError";
-import { HttpStatusCode } from "../../constants/HttpStatusCodes";
 import * as cookie from 'cookie';
-import jwt from 'jsonwebtoken';
-import { env } from "../config/env";
 import logger from "../../utils/logger";
 import { TOKENS } from "../../constants/token";
-import { IMarkMsgAsReadUseCase, ISendMessageUseCase } from "../../domain/interfaces/model/chat.interface";
+import { ISendMessageUseCase, TChatSendMessage, TCreateChatMessage } from "../../domain/interfaces/model/chat.interface";
 import { ISocketService } from "../../domain/interfaces/model/admin.interface";
+import { IAuthService } from "../../domain/interfaces/services/authService.interface";
+import { CHAT_ERROR_MESSAGES } from "../../constants/errorMessages";
 
 
 @injectable()
@@ -39,7 +37,8 @@ export class SocketService implements ISocketService {
             }
 
             try {
-                const decoded: any = jwt.verify(accessToken, env.JWT_ACCESS_SECRET);
+                const authService = container.resolve<IAuthService>(TOKENS.AuthService);
+                const decoded = authService.verifyAccessToken(accessToken)
                 socket.data.user = decoded;
             } catch (error) {
                 logger.error(`Socket jwt verify error: `, error);
@@ -48,7 +47,6 @@ export class SocketService implements ISocketService {
             next();
         });
     }
-
 
     private trackEngineErrors() {
         this.io.engine.on('connection_error', (err) => {
@@ -64,71 +62,51 @@ export class SocketService implements ISocketService {
             const user = socket.data.user;
             if (!user) {
                 logger.warn("Unauthenticated socket rejected post-connection");
-                socket.emit("booking_error", "Authentication required");
                 socket.disconnect();
                 return;
             }
 
             const { userId, role } = user;
 
-            const room = `${role}:${userId}`;
-            socket.join(room);
+            const SENDER_ROOM = `${role}_${userId}`;
+            await socket.join(SENDER_ROOM)
 
-            logger.info(`Socket connected: ${room}`);
-
-            socket.on("send_message", async ({ toId, toRole, message }) => {
-                try {
-                    const payload = {
-                        fromId: userId,
-                        fromRole: role,
-                        toId,
-                        toRole,
-                        message,
-                    };
-
-                    const savedMessage = await container
-                        .resolve<ISendMessageUseCase>(TOKENS.SendMessageUseCase)
-                        .sendMessage(payload);
-
-                    this.io.to(`${toRole}:${toId}`).emit("receive_message", savedMessage);
-
-                    logger.info(`📤 [${room}] → ${toRole}:${toId}: ${message}`);
-                } catch (err) {
-                    logger.error("❌ Message save failed:", err);
-                }
-            });
+            logger.info(JSON.stringify({
+                event: "SOCKET_CONNECTED",
+                socketId: socket.id,
+                userId,
+                role,
+                room: SENDER_ROOM,
+                rooms: [...socket.rooms],
+            }));
 
             socket.on("typing", ({ toId, toRole }) => {
-                this.io.to(`${toRole}:${toId}`).emit("typing", {
+                const RECEIVER_ROOM = `${toRole}_${toId}`
+                this.io.to(RECEIVER_ROOM).emit("typing", {
                     fromId: userId,
                     fromRole: role,
                 });
             });
 
-            socket.on("read_message", async ({ senderId, receiverId, toRole }) => {
+            socket.on("send_message", async (payload: TChatSendMessage) => {
+                const RECEIVER_ROOM = `${payload.toRole}_${payload.toId}`
                 try {
-                    if (!senderId || !receiverId) {
-                        throw new AppError('Missing sender or receiver id', HttpStatusCode.BAD_REQUEST);
+                    const createMessage: TCreateChatMessage = {
+                        fromId: userId,
+                        fromRole: role,
+                        message: payload.message,
+                        toId: payload.toId,
+                        toRole: payload.toRole,
                     }
 
-                    const chatUseCase = container.resolve<IMarkMsgAsReadUseCase>(TOKENS.MarkMsgAsReadUseCase);
-                    await chatUseCase.markMsgAsRead(senderId, receiverId);
-
-                    logger.info(`conversation read by ${toRole}${receiverId}`);
-
-                    const fromRoom = `${role}:${senderId}`;
-                    const toRoom = `${toRole}:${receiverId}`;
-
-                    this.io.to(fromRoom).emit("message_read", { withUserId: receiverId });
-                    this.io.to(toRoom).emit("message_read", { withUserId: senderId });
-                } catch (err) {
-                    logger.error(`❌ Failed to mark conversation as read: ${err}`);
+                    const message = await container.resolve<ISendMessageUseCase>(TOKENS.SendMessageUseCase).sendMessage(createMessage)
+                    const isEmit = this.io.to(RECEIVER_ROOM).emit("receive_message", message)
+                    logger.info(`Message From: ${role}, To: ${payload.toRole}, Has Emit: ${isEmit}`)
+                } catch (error) {
+                    logger.error(`Error while saving chat: ${error}`)
+                    socket.emit("message_error", CHAT_ERROR_MESSAGES.createFail)
                 }
-            });
-
-            socket.on("disconnect", () => {
-                logger.info(`❌ Disconnected: ${role}:${userId}`);
-            });
-        });
+            })
+        })
     }
 }

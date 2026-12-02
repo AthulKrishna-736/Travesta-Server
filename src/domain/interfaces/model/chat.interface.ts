@@ -17,6 +17,7 @@ export type TCreateChatMessage = Omit<IChatMessage, 'timestamp' | 'isRead'>;
 export type TUpdateChatMessage = Partial<Pick<IChatMessage, 'isRead'>>;
 export type TResponseChatMessage = IChatMessage;
 export type TResponseChatUsers = IChatMessage & Pick<IUser, 'firstName'>;
+export type TChatSendMessage = Pick<IChatMessage, 'toId' | 'toRole' | 'message'>
 
 //chat use cases
 export interface IGetChatMessagesUseCase {

@@ -68,6 +68,7 @@ export const CHAT_RES_MESSAGES = {
     unread: 'Fetched unread messages',
     getVendor: 'Fetched vendors who chatted',
     access: 'Chat is available for user',
+    notFound: 'No vendors found',
 }
 
 export const PLAN_RES_MESSAGES = {
