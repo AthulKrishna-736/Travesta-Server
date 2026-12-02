@@ -20,7 +20,7 @@ export class LoginUseCase implements ILoginUseCase {
         @inject(TOKENS.UserRepository) private _userRepository: IUserRepository,
         @inject(TOKENS.AuthService) private _authService: IAuthService,
         @inject(TOKENS.RedisService) private _redisService: IRedisService,
-        @inject(TOKENS.AwsS3Service) private _awsS3Service: IAwsS3Service,
+        // @inject(TOKENS.AwsS3Service) private _awsS3Service: IAwsS3Service,
     ) { }
 
     async login(email: string, password: string, expectedRole: TRole): Promise<{ accessToken: string; refreshToken: string; user: TResponseUserDTO }> {
@@ -45,14 +45,14 @@ export class LoginUseCase implements ILoginUseCase {
         const accessToken = this._authService.generateAccessToken(user._id, user.role, user.email);
         const refreshToken = this._authService.generateRefreshToken(user._id, user.role, user.email);
 
-        if(user.profileImage){
-            user.profileImage = await this._awsS3Service.getFileUrlFromAws(user.profileImage, awsS3Timer.expiresAt);
+        if (user.profileImage) {
+            // user.profileImage = await this._awsS3Service.getFileUrlFromAws(user.profileImage, awsS3Timer.expiresAt);
         }
 
-        if(user.kycDocuments && user.kycDocuments.length > 0){
-            user.kycDocuments = await Promise.all(
-                user.kycDocuments.map((key)=> this._awsS3Service.getFileUrlFromAws(key, awsS3Timer.expiresAt))
-            )
+        if (user.kycDocuments && user.kycDocuments.length > 0) {
+            // user.kycDocuments = await Promise.all(
+            //     user.kycDocuments.map((key)=> this._awsS3Service.getFileUrlFromAws(key, awsS3Timer.expiresAt))
+            // )
         }
 
         await this._redisService.storeRefreshToken(user._id, refreshToken, jwtConfig.refreshToken.maxAge / 1000);

@@ -15,7 +15,7 @@ import { HttpStatusCode } from "../../../constants/HttpStatusCodes";
 export class GetUserProfileUseCase implements IGetUserUseCase {
     constructor(
         @inject(TOKENS.UserRepository) private _userRepository: IUserRepository,
-        @inject(TOKENS.AwsS3Service) private _awsS3Service: IAwsS3Service,
+        // @inject(TOKENS.AwsS3Service) private _awsS3Service: IAwsS3Service,
     ) { }
 
     async getUser(userId: string): Promise<{ user: TResponseUserDTO; message: string }> {
@@ -25,7 +25,7 @@ export class GetUserProfileUseCase implements IGetUserUseCase {
         }
 
         if (user.profileImage) {
-            user.profileImage = await this._awsS3Service.getFileUrlFromAws(user.profileImage, awsS3Timer.expiresAt);
+            // user.profileImage = await this._awsS3Service.getFileUrlFromAws(user.profileImage, awsS3Timer.expiresAt);
         }
 
         const mappedUser = ResponseMapper.mapUserToResponseDTO(user);

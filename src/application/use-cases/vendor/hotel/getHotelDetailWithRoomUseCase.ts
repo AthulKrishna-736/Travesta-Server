@@ -26,7 +26,7 @@ export class GetHotelDetailsWithRoomUseCase implements IGetHotelDetailWithRoomUs
         @inject(TOKENS.RatingRepository) private _ratingRepository: IRatingRepository,
         @inject(TOKENS.BookingRepository) private _bookingRepository: IBookingRepository,
         @inject(TOKENS.OfferRepository) private _offerRepository: IOfferRepository,
-        @inject(TOKENS.AwsS3Service) private _awsS3Service: IAwsS3Service,
+        // @inject(TOKENS.AwsS3Service) private _awsS3Service: IAwsS3Service,
     ) { }
 
     async getHotelDetailWithRoom(
@@ -59,11 +59,11 @@ export class GetHotelDetailsWithRoomUseCase implements IGetHotelDetailWithRoomUs
         if (guests > maxGuests) throw new AppError(`Guest capacity exceeded for ${rooms} room(s)`, HttpStatusCode.CONFLICT);
 
         if (hotel.images && hotel.images.length > 0) {
-            hotel.images = await Promise.all(
-                hotel.images.map(async (i) => {
-                    return await this._awsS3Service.getFileUrlFromAws(i, awsS3Timer.expiresAt);
-                })
-            );
+            // hotel.images = await Promise.all(
+            //     hotel.images.map(async (i) => {
+            //         return await this._awsS3Service.getFileUrlFromAws(i, awsS3Timer.expiresAt);
+            //     })
+            // );
         }
 
         if (rooms > 1) {
@@ -71,11 +71,11 @@ export class GetHotelDetailsWithRoomUseCase implements IGetHotelDetailWithRoomUs
         }
 
         if (room.images && room.images.length > 0) {
-            room.images = await Promise.all(
-                room.images.map(async (i) => {
-                    return await this._awsS3Service.getFileUrlFromAws(i, awsS3Timer.expiresAt);
-                })
-            );
+            // room.images = await Promise.all(
+            //     room.images.map(async (i) => {
+            //         return await this._awsS3Service.getFileUrlFromAws(i, awsS3Timer.expiresAt);
+            //     })
+            // );
         }
 
 
@@ -110,11 +110,11 @@ export class GetHotelDetailsWithRoomUseCase implements IGetHotelDetailWithRoomUs
         const otherRoomsWithPricing = await Promise.all(
             otherRooms.map(async (r) => {
                 if (r.images && r.images.length > 0) {
-                    r.images = await Promise.all(
-                        r.images.map(async (img) => {
-                            return await this._awsS3Service.getFileUrlFromAws(img, awsS3Timer.expiresAt);
-                        })
-                    );
+                    // r.images = await Promise.all(
+                    //     r.images.map(async (img) => {
+                    //         return await this._awsS3Service.getFileUrlFromAws(img, awsS3Timer.expiresAt);
+                    //     })
+                    // );
                 }
 
                 const bookedCount = await this._bookingRepository.getBookedRoomsCount(
@@ -157,9 +157,9 @@ export class GetHotelDetailsWithRoomUseCase implements IGetHotelDetailWithRoomUs
             signRatingImages = await Promise.all(
                 ratings.map(async (r) => {
                     if (r.images && r.images.length > 0) {
-                        r.images = await Promise.all(
-                            r.images.map((i) => this._awsS3Service.getFileUrlFromAws(i, awsS3Timer.expiresAt))
-                        )
+                        // r.images = await Promise.all(
+                        //     r.images.map((i) => this._awsS3Service.getFileUrlFromAws(i, awsS3Timer.expiresAt))
+                        // )
                     }
                     return r;
                 })

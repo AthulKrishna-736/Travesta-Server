@@ -15,7 +15,7 @@ export class GetAllPlanHistoryUseCase implements IGetAllPlanHistoryUseCase {
         const { history, total } = await this._subscriptionHistoryRepository.findAllPlanHistory(page, limit, type);
 
         if (!history || history.length === 0) {
-            throw new AppError('No subscription history found', HttpStatusCode.NOT_FOUND);
+            return {histories:[], total:0, message: 'No plans found'}
         }
 
         return {
