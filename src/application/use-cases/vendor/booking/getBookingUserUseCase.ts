@@ -12,7 +12,7 @@ import { ResponseMapper } from '../../../../utils/responseMapper';
 export class GetBookingsByUserUseCase implements IGetBookingsByUserUseCase {
   constructor(
     @inject(TOKENS.BookingRepository) private _bookingRepository: IBookingRepository,
-    @inject(TOKENS.AwsS3Service) private _awsS3Service: IAwsS3Service,
+    // @inject(TOKENS.AwsS3Service) private _awsS3Service: IAwsS3Service,
   ) { }
 
   async getBookingByUser(userId: string, page: number, limit: number, search?: string, sort?: string): Promise<{ bookings: TResponseBookingDTO[], total: number, message: string }> {
@@ -30,7 +30,7 @@ export class GetBookingsByUserUseCase implements IGetBookingsByUserUseCase {
       bookings.map(async (b) => {
 
         if (b.hotel.images && b.hotel.images.length > 0) {
-          b.hotel.images = await Promise.all(b.hotel.images.map(key => this._awsS3Service.getFileUrlFromAws(key, awsS3Timer.expiresAt)))
+          // b.hotel.images = await Promise.all(b.hotel.images.map(key => this._awsS3Service.getFileUrlFromAws(key, awsS3Timer.expiresAt)))
         }
 
         return b;

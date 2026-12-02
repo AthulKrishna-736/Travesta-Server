@@ -16,7 +16,7 @@ import { HttpStatusCode } from "../../../../constants/HttpStatusCodes";
 export class GetHotelByIdUseCase implements IGetHotelByIdUseCase {
     constructor(
         @inject(TOKENS.HotelRepository) private _hotelRepository: IHotelRepository,
-        @inject(TOKENS.AwsS3Service) private _awsS3Service: IAwsS3Service,
+        // @inject(TOKENS.AwsS3Service) private _awsS3Service: IAwsS3Service,
     ) { }
 
     async getHotelById(hotelId: string): Promise<{ hotel: TResponseHotelDTO; message: string }> {
@@ -30,10 +30,10 @@ export class GetHotelByIdUseCase implements IGetHotelByIdUseCase {
             throw new AppError(HOTEL_ERROR_MESSAGES.noImagesfound, HttpStatusCode.NOT_FOUND);
         }
 
-        const signedHotelImages = await Promise.all(
-            hotel.images.map(key => this._awsS3Service.getFileUrlFromAws(key, awsS3Timer.expiresAt))
-        );
-        hotel.images = signedHotelImages;
+        // const signedHotelImages = await Promise.all(
+        //     hotel.images.map(key => this._awsS3Service.getFileUrlFromAws(key, awsS3Timer.expiresAt))
+        // );
+        // hotel.images = signedHotelImages;
 
         const customHotelMapping = ResponseMapper.mapHotelToResponseDTO(hotel);
 

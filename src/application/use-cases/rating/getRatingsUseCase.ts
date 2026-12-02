@@ -16,7 +16,7 @@ export class GetRatingUseCase implements IGetRatingUseCase {
     constructor(
         @inject(TOKENS.RatingRepository) private _ratingRepository: IRatingRepository,
         @inject(TOKENS.HotelRepository) private _hotelRepository: IHotelRepository,
-        @inject(TOKENS.AwsS3Service) private _awsS3Service: IAwsS3Service,
+        // @inject(TOKENS.AwsS3Service) private _awsS3Service: IAwsS3Service,
     ) { }
 
     async getAllRatings(): Promise<{ ratings: TResponseRatingDTO[], message: string }> {
@@ -42,7 +42,7 @@ export class GetRatingUseCase implements IGetRatingUseCase {
             ratings.map(async (r) => {
                 const user = r.userId as any;
                 if (user && typeof user === "object" && typeof user.profileImage === "string") {
-                    user.profileImage = await this._awsS3Service.getFileUrlFromAws(user.profileImage, awsS3Timer.expiresAt);
+                    // user.profileImage = await this._awsS3Service.getFileUrlFromAws(user.profileImage, awsS3Timer.expiresAt);
                 }
 
                 return r;

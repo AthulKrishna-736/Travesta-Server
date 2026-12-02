@@ -14,7 +14,7 @@ import { HttpStatusCode } from "../../../../constants/HttpStatusCodes";
 export class GetRoomByIdUseCase implements IGetRoomByIdUseCase {
     constructor(
         @inject(TOKENS.RoomRepository) private _roomRepository: IRoomRepository,
-        @inject(TOKENS.AwsS3Service) private _awsS3Service: IAwsS3Service
+        // @inject(TOKENS.AwsS3Service) private _awsS3Service: IAwsS3Service
     ) { }
 
     async getRoomById(roomId: string): Promise<TResponseRoomDTO> {
@@ -27,11 +27,11 @@ export class GetRoomByIdUseCase implements IGetRoomByIdUseCase {
         if (!room.images || room.images.length <= 0) {
             throw new AppError(ROOM_ERROR_MESSAGES.noImagesfound, HttpStatusCode.NOT_FOUND);
         }
-        const signedRoomImages = await Promise.all(room.images.map(key => this._awsS3Service.getFileUrlFromAws(key, awsS3Timer.expiresAt)));
+        // const signedRoomImages = await Promise.all(room.images.map(key => this._awsS3Service.getFileUrlFromAws(key, awsS3Timer.expiresAt)));
 
         const roomWithSignedImages = {
             ...room,
-            images: signedRoomImages,
+            // images: signedRoomImages,
         };
 
         return ResponseMapper.mapRoomToResponseDTO(roomWithSignedImages);

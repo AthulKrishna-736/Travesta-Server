@@ -13,7 +13,7 @@ import { TResponseHotelDTO } from "../../../../interfaceAdapters/dtos/hotel.dto"
 export class GetTrendingHotelsUseCase implements IGetTrendingHotelsUseCase {
     constructor(
         @inject(TOKENS.HotelRepository) private _hotelRepository: IHotelRepository,
-        @inject(TOKENS.AwsS3Service) private _awsS3Service: IAwsS3Service,
+        // @inject(TOKENS.AwsS3Service) private _awsS3Service: IAwsS3Service,
     ) { }
 
     async trendingHotels(checkIn: string, checkOut: string): Promise<{ hotels: TResponseHotelDTO[], message: string }> {
@@ -36,9 +36,9 @@ export class GetTrendingHotelsUseCase implements IGetTrendingHotelsUseCase {
             hotels.map(async (h: any) => {
 
                 if (h.images?.length) {
-                    h.images = await Promise.all(
-                        h.images.map((img: string) => this._awsS3Service.getFileUrlFromAws(img, awsS3Timer.expiresAt))
-                    );
+                    // h.images = await Promise.all(
+                    //     h.images.map((img: string) => this._awsS3Service.getFileUrlFromAws(img, awsS3Timer.expiresAt))
+                    // );
                 }
 
                 return h;

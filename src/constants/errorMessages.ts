@@ -98,4 +98,5 @@ export const CHAT_ERROR_MESSAGES = {
     notFound: 'Sender or receiver not found',
     IdMissing: 'Curr or target user Id missing',
     access: 'Only active booking users can access chat',
+    createFail: 'Failed to create chat history',
 }

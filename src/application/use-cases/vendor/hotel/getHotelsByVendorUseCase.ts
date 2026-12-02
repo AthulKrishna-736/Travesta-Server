@@ -16,7 +16,7 @@ import { TResponseHotelDTO } from "../../../../interfaceAdapters/dtos/hotel.dto"
 export class GetVendorHotelsUseCase implements IGetVendorHotelsUseCase {
     constructor(
         @inject(TOKENS.HotelRepository) private _hotelRepository: IHotelRepository,
-        @inject(TOKENS.AwsS3Service) private _awsS3Service: IAwsS3Service,
+        // @inject(TOKENS.AwsS3Service) private _awsS3Service: IAwsS3Service,
     ) { }
 
     async getVendorHotels(vendorId: string, page: number, limit: number, search?: string): Promise<{ hotels: TResponseHotelDTO[]; total: number; message: string; }> {
@@ -31,11 +31,11 @@ export class GetVendorHotelsUseCase implements IGetVendorHotelsUseCase {
                     throw new AppError(HOTEL_ERROR_MESSAGES.noImagesfound, HttpStatusCode.NOT_FOUND);
                 }
 
-                const signedHotelImages = await Promise.all(h.images.map(key => this._awsS3Service.getFileUrlFromAws(key, awsS3Timer.expiresAt)))
+                // const signedHotelImages = await Promise.all(h.images.map(key => this._awsS3Service.getFileUrlFromAws(key, awsS3Timer.expiresAt)))
 
                 return {
                     ...h,
-                    images: signedHotelImages,
+                    // images: signedHotelImages,
                 }
             })
         );

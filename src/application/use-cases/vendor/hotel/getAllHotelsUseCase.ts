@@ -28,7 +28,7 @@ export class GetAllHotelsUseCase implements IGetAllHotelsUseCase {
         @inject(TOKENS.BookingRepository) private _bookingRepository: IBookingRepository,
         @inject(TOKENS.RatingRepository) private _ratingRepository: IRatingRepository,
         @inject(TOKENS.OfferRepository) private _offerRepository: IOfferRepository,
-        @inject(TOKENS.AwsS3Service) private _awsS3Service: IAwsS3Service,
+        // @inject(TOKENS.AwsS3Service) private _awsS3Service: IAwsS3Service,
     ) { }
 
     async getAllHotel(
@@ -120,9 +120,9 @@ export class GetAllHotelsUseCase implements IGetAllHotelsUseCase {
         const enrichedHotels = await Promise.all(
             validatedHotels.map(async (hotel) => {
 
-                const signedImages = await Promise.all(
-                    hotel.images.map(key => this._awsS3Service.getFileUrlFromAws(key, awsS3Timer.expiresAt))
-                );
+                // const signedImages = await Promise.all(
+                //     hotel.images.map(key => this._awsS3Service.getFileUrlFromAws(key, awsS3Timer.expiresAt))
+                // );
 
                 const { checkInDate, checkOutDate } = getPropertyTime(checkIn, checkOut, hotel.propertyRules.checkInTime, hotel.propertyRules.checkOutTime);
 
@@ -161,7 +161,7 @@ export class GetAllHotelsUseCase implements IGetAllHotelsUseCase {
                 return {
                     ...hotel,
                     cheapestRoom: roomWithPricing,
-                    images: signedImages,
+                    // images: signedImages,
                     rating: ratingSummary,
                 };
             })

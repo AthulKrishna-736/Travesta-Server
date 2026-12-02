@@ -15,7 +15,7 @@ import { HttpStatusCode } from "../../../constants/HttpStatusCodes";
 export class GetVendorProfileUseCase implements IGetVendorUseCase {
     constructor(
         @inject(TOKENS.UserRepository) private _userRepository: IUserRepository,
-        @inject(TOKENS.AwsS3Service) private _awsS3Service: IAwsS3Service,
+        // @inject(TOKENS.AwsS3Service) private _awsS3Service: IAwsS3Service,
     ) { }
 
     async getVendor(userId: string): Promise<{ user: TResponseUserDTO; message: string }> {
@@ -26,9 +26,9 @@ export class GetVendorProfileUseCase implements IGetVendorUseCase {
         }
 
         if (vendor.kycDocuments && vendor.kycDocuments.length > 0) {
-            vendor.kycDocuments = await Promise.all(
-                vendor.kycDocuments.map((key) => this._awsS3Service.getFileUrlFromAws(key, awsS3Timer.expiresAt))
-            )
+            // vendor.kycDocuments = await Promise.all(
+            //     vendor.kycDocuments.map((key) => this._awsS3Service.getFileUrlFromAws(key, awsS3Timer.expiresAt))
+            // )
         }
 
         const mapVendor = ResponseMapper.mapUserToResponseDTO(vendor);

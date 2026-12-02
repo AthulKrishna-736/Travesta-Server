@@ -18,7 +18,7 @@ import { IAwsImageUploader } from '../../../domain/interfaces/model/admin.interf
 export class UpdateUser implements IUpdateUserUseCase {
     constructor(
         @inject(TOKENS.UserRepository) private _userRepository: IUserRepository,
-        @inject(TOKENS.AwsS3Service) private _awsS3Service: IAwsS3Service,
+        // @inject(TOKENS.AwsS3Service) private _awsS3Service: IAwsS3Service,
         @inject(TOKENS.AuthService) private _authService: IAuthService,
         @inject(TOKENS.AwsImageUploader) private _awsImageUploader: IAwsImageUploader,
     ) { }
@@ -44,13 +44,13 @@ export class UpdateUser implements IUpdateUserUseCase {
         }
 
         if (updatedUser.profileImage) {
-            updatedUser.profileImage = await this._awsS3Service.getFileUrlFromAws(updatedUser.profileImage, awsS3Timer.expiresAt);
+            // updatedUser.profileImage = await this._awsS3Service.getFileUrlFromAws(updatedUser.profileImage, awsS3Timer.expiresAt);
         }
 
         if (updatedUser.kycDocuments && updatedUser.kycDocuments.length > 0) {
-            updatedUser.kycDocuments = await Promise.all(
-                updatedUser.kycDocuments.map((key) => this._awsS3Service.getFileUrlFromAws(key, awsS3Timer.expiresAt))
-            )
+            // updatedUser.kycDocuments = await Promise.all(
+            //     updatedUser.kycDocuments.map((key) => this._awsS3Service.getFileUrlFromAws(key, awsS3Timer.expiresAt))
+            // )
         }
 
         const mapUser = ResponseMapper.mapUserToResponseDTO(updatedUser);
